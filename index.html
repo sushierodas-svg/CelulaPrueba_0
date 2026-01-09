@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Célula - Guía Interactiva Escolaris con IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 1. CONFIGURACIÓN BASE */
+        :root {
+            --naranja-vibrante: #db6015;
+            --amarillo-dorado: #f7be00;
+            --azul-oscuro: #244b5a;
+            --rojo-ladrillo: #993921;
+            --azul-claro: #f0f8ff;
+            --blanco: #ffffff;
+            --ia-sparkle: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #cbd5e1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        /* 2. CONTENEDOR FLUIDO */
+        .presentation-container {
+            width: 95vw;
+            max-width: 1200px;
+            height: 85vh;
+            max-height: 750px;
+            background-color: var(--blanco);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-stage {
+            flex: 1;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 40px 80px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: var(--azul-claro);
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 3. NAVEGACIÓN */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: clamp(30px, 6vw, 60px);
+            color: var(--azul-oscuro);
+            cursor: pointer;
+            z-index: 90;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.7);
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-arrow:hover:not(.disabled) {
+            color: var(--naranja-vibrante);
+            background: var(--blanco);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-arrow.left { left: 10px; }
+        .nav-arrow.right { right: 10px; }
+        .nav-arrow.disabled { opacity: 0.1; cursor: default; }
+
+        .page-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        /* 4. ELEMENTOS DE CONTENIDO */
+        h1 { font-size: clamp(28px, 5vw, 56px); color: var(--azul-oscuro); text-align: center; margin: 5px 0; }
+        h2.slide-title { font-size: clamp(22px, 3.5vw, 38px); color: var(--naranja-vibrante); margin-bottom: 15px; text-align: center; }
+        p { font-size: clamp(15px, 2.2vw, 20px); color: var(--azul-oscuro); text-align: center; max-width: 850px; }
+
+        .image-wrapper {
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 16/10;
+            margin: 10px 0;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid var(--amarillo-dorado);
+            background: white;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* 5. BOTONES Y ACTIVIDADES */
+        .btn-option {
+            background: white;
+            border: 2px solid var(--azul-oscuro);
+            padding: 12px 20px;
+            font-size: 17px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 6px;
+            width: 100%;
+            max-width: 480px;
+            transition: 0.2s;
+        }
+        .btn-option:hover { background: #f8fafc; border-color: var(--naranja-vibrante); transform: scale(1.02); }
+
+        .btn-ia-action {
+            background: linear-gradient(135deg, var(--ia-sparkle), #7c3aed);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
+        .btn-ia-action:hover { transform: scale(1.05); }
+
+        /* 6. GEMINI AI COMPONENTS */
+        .ai-assistant-btn {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, var(--ia-sparkle), #a855f7);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.5);
+        }
+
+        .ai-modal {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 300;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .ai-content {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .ai-header {
+            background: var(--ia-sparkle);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ai-body { padding: 20px; max-height: 400px; overflow-y: auto; }
+        .ai-input-area {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+        .ai-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            outline: none;
+        }
+        .ai-send {
+            background: var(--ia-sparkle);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .ai-response {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1f2937;
+        }
+
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots { 0%, 20% { content: '.'; } 40% { content: '..'; } 60% { content: '...'; } }
+
+        /* EXPLORER */
+        .explorer-circle {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 8px solid var(--azul-oscuro);
+            background: #e0e7ff;
+            position: relative;
+            margin: 15px;
+        }
+        .nucleus-sim {
+            width: 55px;
+            height: 55px;
+            background: var(--rojo-ladrillo);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .hotspot {
+            background: var(--naranja-vibrante);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            position: absolute;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(219, 96, 21, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(219, 96, 21, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(219, 96, 21, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+    <!-- AI Assistant Floating Button -->
+    <button class="ai-assistant-btn" onclick="openAIModal()">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Asistente IA ✨
+    </button>
+
+    <button class="nav-arrow left" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="nav-arrow right" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <div class="slide-stage">
+        <!-- Slide 1: Portada -->
+        <div class="slide active" id="slide1">
+            <p style="color: var(--rojo-ladrillo); font-weight: bold; margin-bottom: 0;">Ciencias Naturales • 3° Básico</p>
+            <h1>La Célula</h1>
+            <p style="color: var(--naranja-vibrante); font-size: 26px; margin-top: 0;">Lección 1: El motor de la vida</p>
+            <div class="image-wrapper">
+                <img src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&w=800&q=80" alt="Células microscopio">
+            </div>
+            <p>¡Hola! Soy tu guía interactiva. Hoy descubriremos el secreto más pequeño de los seres vivos.</p>
+        </div>
+
+        <!-- Slide 2: Objetivos -->
+        <div class="slide" id="slide2">
+            <h2 class="slide-title">¿Qué aprenderemos?</h2>
+            <div style="display: flex; gap: 20px; justify-content: center; width: 100%;">
+                <div style="background: white; padding: 20px; border-radius: 15px; border: 2px solid var(--azul-oscuro); flex: 1; max-width: 300px;">
+                    <i class="fa-solid fa-bullseye" style="font-size: 30px; color: var(--naranja-vibrante);"></i>
+                    <p>Entender qué es la célula.</p>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 15px; border: 2px solid var(--azul-oscuro); flex: 1; max-width: 300px;">
+                    <i class="fa-solid fa-puzzle-piece" style="font-size: 30px; color: var(--naranja-vibrante);"></i>
+                    <p>Localizar sus partes principales.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Activación -->
+        <div class="slide" id="slide3">
+            <h2 class="slide-title">¡Curiosidad Científica!</h2>
+            <p>¿Sabías que tu cuerpo tiene más de 30 billones de células? ¡Son muchísimas!</p>
+            <div class="image-wrapper" style="max-width: 250px;">
+                <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=500&q=80" alt="Microscopio">
+            </div>
+            <p>Son tan pequeñas que no puedes verlas a simple vista. Necesitamos un microscopio.</p>
+        </div>
+
+        <!-- Slide 4: Palabras Clave -->
+        <div class="slide" id="slide4">
+            <h2 class="slide-title">Diccionario de Hoy</h2>
+            <div style="background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; width: 100%; max-width: 500px;">
+                <h3 style="color: var(--naranja-vibrante); margin: 0;">Microscópico</h3>
+                <p style="margin: 5px 0;">Cosas tan pequeñas que solo se ven con lentes especiales.</p>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 12px; width: 100%; max-width: 500px;">
+                <h3 style="color: var(--naranja-vibrante); margin: 0;">Organismo</h3>
+                <p style="margin: 5px 0;">Cualquier ser vivo: una hormiga o una persona.</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: El Ladrillo -->
+        <div class="slide" id="slide5">
+            <h2 class="slide-title">El Ladrillo Vivo</h2>
+            <p>Imagina que eres un edificio gigante. Las células son los <b>ladrillos inteligentes</b> que te forman.</p>
+            <div style="display: flex; gap: 15px; margin-top: 15px;">
+                <div style="background: white; padding: 10px; border-radius: 10px; border: 2px solid var(--azul-oscuro);">Tienen vida</div>
+                <div style="background: white; padding: 10px; border-radius: 10px; border: 2px solid var(--azul-oscuro);">Trabajan duro</div>
+                <div style="background: white; padding: 10px; border-radius: 10px; border: 2px solid var(--azul-oscuro);">Ayudan a crecer</div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Partes Principales -->
+        <div class="slide" id="slide6">
+            <h2 class="slide-title">3 Partes Fundamentales</h2>
+            <div style="background: white; padding: 20px; border-radius: 20px; border: 3px dashed var(--amarillo-dorado); width: 100%; max-width: 700px; text-align: left;">
+                <p>🛡️ <b>Membrana:</b> Es la barrera que protege.</p>
+                <p>🧠 <b>Núcleo:</b> El centro de mando con las órdenes.</p>
+                <p>🌊 <b>Citoplasma:</b> Un líquido viscoso donde flota todo.</p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Exploración Visual + IA Analogy -->
+        <div class="slide" id="slide7">
+            <h2 class="slide-title">¡Laboratorio de Exploración!</h2>
+            <div class="explorer-circle">
+                <div class="nucleus-sim"></div>
+                <div class="hotspot" style="top: 0; left: 50%; transform: translateX(-50%);" onclick="explainPart('Membrana')">Membrana ✨</div>
+                <div class="hotspot" style="top: 45%; left: 60%;" onclick="explainPart('Núcleo')">Núcleo ✨</div>
+                <div class="hotspot" style="bottom: 15%; left: 20%;" onclick="explainPart('Citoplasma')">Citoplasma ✨</div>
+            </div>
+            <p id="part-explanation" style="font-weight: bold; color: var(--ia-sparkle);">Toca las partes para ver una analogía de la IA ✨</p>
+        </div>
+
+        <!-- Slide 8: Tipos -->
+        <div class="slide" id="slide8">
+            <h2 class="slide-title">Animal vs Vegetal</h2>
+            <div style="display: flex; gap: 20px;">
+                <div style="background: #fee2e2; padding: 20px; border-radius: 15px; flex: 1;">
+                    <h3>Animal</h3>
+                    <p>¡Como las tuyas!</p>
+                </div>
+                <div style="background: #dcfce7; padding: 20px; border-radius: 15px; flex: 1;">
+                    <h3>Vegetal</h3>
+                    <p>¡Como las plantas!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Actividad Comprensión Dinámica -->
+        <div class="slide" id="slide9">
+            <h2 class="slide-title">¡Desafío Científico!</h2>
+            <p>¿Qué parte de la célula es el centro de control?</p>
+            <div id="dynamic-quiz-area" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <button class="btn-option" onclick="showFeedback(false, '¡Casi! La membrana protege.')">La Membrana</button>
+                <button class="btn-option" onclick="showFeedback(true, '¡Exacto! El núcleo manda en todo.')">El Núcleo</button>
+            </div>
+            <hr style="width: 80%; margin: 20px 0; border: 1px solid #e2e8f0;">
+            <p>¿Quieres un reto diferente? ✨</p>
+            <button class="btn-ia-action" onclick="generateDynamicQuestion()">
+                Generar Reto IA ✨
+            </button>
+        </div>
+
+        <!-- Slide 10: Aplicación -->
+        <div class="slide" id="slide10">
+            <h2 class="slide-title">Células en Acción</h2>
+            <p>Cuando te cortas, tus células reciben la orden de <b>reparar</b> el tejido. ¡Es un equipo de construcción automático!</p>
+            <div style="background: var(--amarillo-dorado); padding: 15px; border-radius: 12px; margin-top: 10px;">
+                <p>¿Qué le dirías a tus células si pudieras hablarles? ✨</p>
+                <button class="btn-ia-action" style="padding: 10px 20px;" onclick="openAIModal('¿Qué le dirías a tus células si pudieras hablarles?')">Preguntar a la IA ✨</button>
+            </div>
+        </div>
+
+        <!-- Slide 11: Repaso -->
+        <div class="slide" id="slide11">
+            <h2 class="slide-title">Repaso de Saberes</h2>
+            <p>¿Verdadero o Falso?</p>
+            <p style="font-size: 24px;">"Las células solo existen en los animales."</p>
+            <div style="display: flex; gap: 20px;">
+                <button class="btn-option" style="width: 150px;" onclick="showFeedback(false, '¡Incorrecto! Las plantas también tienen células.')">Verdadero</button>
+                <button class="btn-option" style="width: 150px;" onclick="showFeedback(true, '¡Bien! Todos los seres vivos tienen células.')">Falso</button>
+            </div>
+        </div>
+
+        <!-- Slide 12: Metacognición -->
+        <div class="slide" id="slide12">
+            <h2 class="slide-title">Mi Reflexión</h2>
+            <p>¿Qué fue lo más increíble que aprendiste hoy?</p>
+            <div style="display: flex; gap: 20px;">
+                <div style="background: white; border: 2px dashed #94a3b8; padding: 20px; border-radius: 15px;">¡Tengo billones de células!</div>
+                <div style="background: white; border: 2px dashed #94a3b8; padding: 20px; border-radius: 15px;">El núcleo es el jefe.</div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Cierre con Poema IA -->
+        <div class="slide" id="slide13">
+            <h1>¡Misión Cumplida!</h1>
+            <i class="fa-solid fa-medal" style="font-size: 80px; color: var(--amarillo-dorado); margin: 15px;"></i>
+            <p id="final-poem" style="font-style: italic; color: var(--azul-oscuro); line-height: 1.6; max-width: 600px;">
+                ¡Ya eres un experto en la unidad básica de la vida!
+            </p>
+            <button class="btn-ia-action" onclick="generateFinalPoem()">
+                Crear Poema de Logro ✨
+            </button>
+            <p style="margin-top: 15px; font-size: 14px;">Lección 1 completada exitosamente.</p>
+        </div>
+    </div>
+
+    <div class="page-counter"><span id="current-page">1</span> / 13</div>
+
+    <!-- AI Modal -->
+    <div id="ai-modal" class="ai-modal">
+        <div class="ai-content">
+            <div class="ai-header">
+                <span><i class="fa-solid fa-robot"></i> Profe IA de Escolaris ✨</span>
+                <i class="fa-solid fa-xmark" style="cursor: pointer;" onclick="closeAIModal()"></i>
+            </div>
+            <div id="ai-body" class="ai-body">
+                <div class="ai-response">¡Hola! Soy tu asistente IA. ¿Tienes alguna duda sobre las células? Pregúntame lo que quieras. ✨</div>
+            </div>
+            <div class="ai-input-area">
+                <input type="text" id="ai-input" class="ai-input" placeholder="Escribe aquí...">
+                <button class="ai-send" onclick="handleAISend()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Overlay -->
+    <div id="feedback" class="feedback-overlay" style="display:none;">
+        <div class="feedback-box" style="background: white; padding: 30px; border-radius: 20px; text-align: center; border: 4px solid var(--amarillo-dorado);">
+            <i id="feedback-icon" style="font-size: 50px; margin-bottom: 20px;" class="fa-solid"></i>
+            <h2 id="feedback-title" style="margin: 0;"></h2>
+            <p id="feedback-text" style="margin: 20px 0;"></p>
+            <button style="background: var(--azul-oscuro); color: white; padding: 12px 30px; border-radius: 10px; border:none; cursor:pointer;" onclick="closeFeedback()">Continuar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- GEMINI API CONFIG ---
+    const apiKey = ""; 
+    const modelName = "gemini-2.5-flash-preview-09-2025";
+    
+    async function callGemini(prompt, systemInstruction) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: systemInstruction }] }
+        };
+
+        let delay = 1000;
+        for (let i = 0; i < 5; i++) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "No obtuve respuesta.";
+                }
+            } catch (e) {}
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+        }
+        return "Conexión perdida. ¡Inténtalo de nuevo!";
+    }
+
+    // --- NAVIGATION LOGIC ---
+    let currentSlide = 1;
+    const totalSlides = 13;
+
+    function changeSlide(direction) {
+        const next = currentSlide + direction;
+        if (next >= 1 && next <= totalSlides) {
+            document.getElementById(`slide${currentSlide}`).classList.remove('active');
+            currentSlide = next;
+            document.getElementById(`slide${currentSlide}`).classList.add('active');
+            document.getElementById('current-page').innerText = currentSlide;
+            updateArrows();
+        }
+    }
+
+    function updateArrows() {
+        const left = document.querySelector('.nav-arrow.left');
+        const right = document.querySelector('.nav-arrow.right');
+        left.classList.toggle('disabled', currentSlide === 1);
+        right.classList.toggle('disabled', currentSlide === totalSlides);
+    }
+
+    // --- NEW AI FEATURES ---
+
+    async function generateDynamicQuestion() {
+        const quizArea = document.getElementById('dynamic-quiz-area');
+        quizArea.innerHTML = `<div class="ai-response">Creando un reto especial para ti<span class='loading-dots'></span></div>`;
+        
+        const systemPrompt = "Eres un creador de acertijos educativos para niños de 3er grado sobre la célula. Genera una pregunta corta de opción múltiple (3 opciones) sobre el Núcleo, Membrana o Citoplasma. Responde en formato JSON: { 'question': '...', 'options': [{'text': '...', 'correct': true/false}, ...] }";
+        const prompt = "Genera un acertijo nuevo sobre las partes de la célula.";
+
+        try {
+            const responseText = await callGemini(prompt, systemPrompt);
+            // Intentar limpiar JSON si viene con markdown
+            const jsonStr = responseText.replace(/```json|```/g, "").trim();
+            const data = JSON.parse(jsonStr);
+            
+            quizArea.innerHTML = `<p style='font-weight:bold;'>${data.question}</p>`;
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = opt.text;
+                btn.onclick = () => showFeedback(opt.correct, opt.correct ? "¡Increíble! Has resuelto el reto de la IA." : "¡Oh! Prueba de nuevo, tú puedes.");
+                quizArea.appendChild(btn);
+            });
+        } catch (e) {
+            quizArea.innerHTML = "<p>¡Vaya! La IA se distrajo un poco. Pulsa el botón para intentar de nuevo. ✨</p>";
+        }
+    }
+
+    async function generateFinalPoem() {
+        const poemDisplay = document.getElementById('final-poem');
+        poemDisplay.innerHTML = "Inspirándome para tu poema científico<span class='loading-dots'></span>";
+        
+        const systemPrompt = "Eres un poeta experto en ciencias para niños. Escribe un poema cortito (4 versos) que rime y felicite al alumno por aprender sobre la célula hoy. Usa un tono alegre.";
+        const prompt = "Escribe un poema de felicitación sobre aprender sobre la célula.";
+        
+        const poem = await callGemini(prompt, systemPrompt);
+        poemDisplay.innerText = poem;
+    }
+
+    // --- EXISTING AI FEATURES ---
+    function openAIModal(initial = "") {
+        document.getElementById('ai-modal').style.display = 'flex';
+        if (initial) document.getElementById('ai-input').value = initial;
+    }
+    function closeAIModal() { document.getElementById('ai-modal').style.display = 'none'; }
+
+    async function handleAISend() {
+        const input = document.getElementById('ai-input');
+        const chat = document.getElementById('ai-body');
+        const q = input.value.trim();
+        if (!q) return;
+
+        chat.innerHTML += `<div class="ai-response" style="background:#e0e7ff; text-align:right;">${q}</div>`;
+        input.value = "";
+        const loader = document.createElement('div');
+        loader.className = "ai-response";
+        loader.innerHTML = "Consultando libros científicos<span class='loading-dots'></span>";
+        chat.appendChild(loader);
+        chat.scrollTop = chat.scrollHeight;
+
+        const system = "Eres el Profe IA de Escolaris. Enseñas a niños de 3er grado de forma sencilla y divertida. Usa analogías.";
+        const res = await callGemini(q, system);
+        loader.innerText = res;
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function explainPart(name) {
+        const d = document.getElementById('part-explanation');
+        d.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> La IA está pensando en el <b>${name}</b>...`;
+        const s = "Explica partes de la célula a niños de 8 años con analogías de 1 línea.";
+        const p = `Dame una analogía corta para: ${name}.`;
+        const res = await callGemini(p, s);
+        d.innerHTML = `✨ <b>${name}:</b> ${res}`;
+    }
+
+    // --- FEEDBACK LOGIC ---
+    function showFeedback(ok, msg) {
+        const f = document.getElementById('feedback');
+        f.style.display = 'flex';
+        document.getElementById('feedback-text').innerText = msg;
+        document.getElementById('feedback-title').innerText = ok ? "¡Genial!" : "¡Casi!";
+        document.getElementById('feedback-icon').className = ok ? "fa-solid fa-star" : "fa-solid fa-rotate-right";
+        document.getElementById('feedback-icon').style.color = ok ? "#16a34a" : "#993921";
+    }
+    function closeFeedback() { document.getElementById('feedback').style.display = 'none'; }
+
+    updateArrows();
+</script>
+
+</body>
+</html>
